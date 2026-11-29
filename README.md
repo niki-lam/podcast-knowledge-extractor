@@ -46,8 +46,8 @@
 
 ## 反馈与支持
 
-- 问题与建议：请在 GitHub Issues 提交：<repository-url>/issues
-- 使用反馈问卷：<feedback-form-url>
+- 问题与建议：请在 GitHub Issues 提交：https://github.com/niki-lam/podcast-knowledge-extractor/issues
+- 使用反馈问卷：https://ccny5lcmuq96.feishu.cn/share/base/shrcnSodDxFw0IGhjgL8iKEyb0d
 
 ## 许可
 
