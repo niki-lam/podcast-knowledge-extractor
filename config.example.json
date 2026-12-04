@@ -1,0 +1,12 @@
+{
+  "feishu_base_token": "<your-base-token>",
+  "feishu_table_id": "<your-table-id>",
+  "feishu_parent_folder_token": "<your-parent-folder-token>",
+  "user_context_doc_ids": [],
+  "default_enable_english_vocab": false,
+  "value_rating_criteria": {
+    "A": "高价值：深度技术内容、独家信息、可复用的方法论",
+    "B": "中价值：有参考价值但信息密度一般",
+    "C": "低价值：信息冗余或已在其他渠道广泛传播"
+  }
+}
