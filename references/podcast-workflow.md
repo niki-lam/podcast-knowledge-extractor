@@ -14,7 +14,7 @@ Detailed 13-step workflow with exact commands. Read this file before executing t
 9. [Step 9: English vocabulary extraction (optional)](#step-9)
 10. [Step 10: Create Feishu document](#step-10)
 11. [Step 11: Write shelf record](#step-11)
-12. [Step 12: Set permissions (optional)](#step-12)
+12. [Step 12: Preserve existing permissions](#step-12)
 13. [Step 13: Return results](#step-13)
 
 ---
@@ -30,9 +30,9 @@ Read the reference files bundled with this skill:
 
 Key conventions to apply throughout the pipeline:
 - Naming: audio files and documents use the episode title + podcast name
-- Value rating: A/B/C criteria from `config.json` (customizable)
+- Value rating: A/B/C criteria from the user's local configuration (customizable)
 - Knowledge tags: derive from the episode content; keep consistent across episodes
-- Shelf record fields must match your Base table schema (configured in `config.json`)
+- Shelf record fields must match your Base table schema (configured in the user's local configuration)
 
 ---
 
@@ -53,7 +53,7 @@ lark-cli base +record-search \
 
 If a matching record is found:
 - Inform the user that this episode has already been processed
-- Ask whether to reprocess (delete old record + re-run) or skip
+- Ask whether to skip or create a separate entry without deleting or overwriting the original
 - If skip, return the existing document URL
 
 If no match, proceed to Step 3.
@@ -131,13 +131,13 @@ Extract `minute_token` from the response.
 lark-cli minutes +detail \
   --minute-tokens "<minute_token>" \
   --wait-ready \
-  --summary --todo --chapter --keyword --transcript \
+  --transcript --output-dir "<fresh_local_output_dir>" \
   --as user
 ```
 
 The transcript will be saved to a local file. Read it to get the full text with speaker identification and timestamps.
 
-**Timeout handling**: Transcription of a 3-hour podcast can take 30+ minutes. Check status every 5 minutes. Total timeout: 60 minutes.
+**Timeout handling**: Keep the original Minute token. Poll readiness or retrieve the transcript in a fresh directory; never create a duplicate Minute for a retry. Allow up to two retrieval retries within the 60-minute total wait. Stop on quota error `2091008`.
 
 ---
 
@@ -157,7 +157,7 @@ Verify:
 - [ ] Speaker identification is present
 - [ ] No large gaps or missing sections
 
-**Feedback loop**: If the transcript fails the Gate check, re-run `minutes +detail` with `--wait-ready`. If it still fails after 2 retries, proceed with the best available transcript and note the quality issue.
+**Hard gate**: Stop before creating any knowledge card, Feishu document, or shelf record if the actual timestamped transcript is missing, not ready, empty, or materially incomplete. Never substitute show notes, episode descriptions, or web summaries for the transcript. Read the downloaded file and confirm its timestamps and content cover the actual audio before proceeding. Check the beginning and end of short tests. If the gate fails after the bounded retries, report the remaining blocker and any already-created Minute without writing a card or shelf record.
 
 ---
 
@@ -171,12 +171,12 @@ Search the web for background information about:
 - Technical topics discussed (current state, key papers, recent developments)
 
 ### 7b: User context (optional)
-If `USER_CONTEXT_DOC_IDS` is configured in `config.json`, read those Feishu documents to understand:
+If `USER_CONTEXT_DOC_IDS` is configured in the user's local configuration, read those Feishu documents to understand:
 - The user's knowledge level and interests
 - Preferred knowledge card style and depth
 - Value judgment criteria personalized to the user
 
-If not configured, skip personalization and use the default value rating criteria from `config.json`.
+If not configured, skip personalization and use the default value rating criteria from the user's local configuration.
 
 ---
 
@@ -266,29 +266,14 @@ lark-cli base +record-create \
 
 **Note**: Field names must match the Base table schema exactly. Check the table fields before creating the record.
 
-If `--filter` or upsert approach is needed but not supported, use `record-create` for new records and `record-update` for existing ones.
+If the instructions do not match your installed version, use the installed CLI's help. Do not overwrite or delete an existing record.
 
 ---
 
 <a id="step-12"></a>
-## Step 12: Set permissions (optional)
+## Step 12: Preserve existing permissions
 
-If `enable_public_sharing` is true:
-
-```bash
-lark-cli drive permission.public patch \
-  --token "<document_id>" \
-  --type docx \
-  --data '{"link_share_entity": "anyone_readable", "external_access": true}' \
-  --yes \
-  --as user
-```
-
-This sets:
-- `link_share_entity`: `anyone_readable` — anyone with the link can read
-- `external_access`: `true` — allows access from outside the organization
-
-No re-authorization or re-sending of the link is needed after this change. The permission is effective immediately.
+Do not broaden link access, enable external sharing, or change any permissions. Verify the document destination and report any uncertainty about inherited access.
 
 ---
 
